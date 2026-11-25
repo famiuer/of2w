@@ -417,6 +417,104 @@ int main()
         g_addedMassPitch = 0.0;   // restore fixed-wrench stub for any later use
     }
 
+    // ====================================================================
+    // CALL 7: Froude scale (dict key "scale"). The CFD body is treated as a
+    // 1:50 model while the (stubbed) OpenFAST stays full scale:
+    //   7a displacement sent = lambda x CFD displacement, angle unchanged
+    //   7b linear velocity x sqrt(lambda), angular velocity / sqrt(lambda)
+    //   7c applied force = full-scale reaction / lambda^3
+    //   7d applied moment about the origin = M/lambda^4 + r_cfd x F/lambda^3
+    //   7e OpenFAST fires once per DT of FULL-scale time (CFD dt x sqrt(lambda))
+    // ====================================================================
+    {
+        const double LAM = 50.0, RT = std::sqrt(LAM);
+        const std::string sStr =
+            "type                    OpenFast;\n"
+            "body                    platformBody;\n"
+            "fstFile                 \"x.fst\";\n"
+            "towerBasePoint          (5.3316 0 9.9945);\n"
+            "platformReferencePoint  (4.9998 0 -0.0074);\n"
+            "initialSurge 5; initialSway 0; initialHeave -0.0074;\n"
+            "initialRoll 0; initialPitch 1.9; initialYaw 0;\n"
+            "verbose false; relaxFactor 1; useAitken true;\n"
+            "scale                   50;\n";
+        IStringStream is(sStr);
+        dictionary d(is);
+        r.read(d);
+
+        // CFD step that corresponds to slightly more than one OpenFAST DT.
+        const double dtCfd = 1.001*fastDT/RT;
+        double t = 400.0*fastDT;
+
+        // --- 7a/7b: pitch rate -0.30 rad/s (CFD) at q = 0 ---
+        {
+            Field<spatialVector> rfx;
+            t += dtCfd;
+            fire(t, dtCfd, [&](rigidBodyModelState& st){ st.qDot()[4] = -0.30; }, rfx);
+
+            const double expD[6] = {IC_SURGE*LAM, 0.0, IC_HEAVE*LAM, 0.0, icPitchRad, 0.0};
+            bool okD = true;
+            for (int i = 0; i < 6; ++i) okD = okD && closeAbs(g_disp[i], expD[i], 1e-9*LAM);
+            report("7a_scale_displacement_x_lambda_angle_unchanged", okD);
+            std::printf("    g_disp = [% .9g % .9g % .9g % .9g % .9g % .9g]\n",
+                        g_disp[0],g_disp[1],g_disp[2],g_disp[3],g_disp[4],g_disp[5]);
+
+            const vector vPrp = vector(0.0, -0.30, 0.0) ^ PtfmRef;   // CFD-scale
+            const bool okV =
+                closeAbs(g_vel[0], vPrp.x()*RT, 1e-6) &&
+                closeAbs(g_vel[1], vPrp.y()*RT, 1e-6) &&
+                closeAbs(g_vel[2], vPrp.z()*RT, 1e-6) &&
+                closeAbs(g_vel[4], -0.30/RT, 1e-9);
+            report("7b_scale_velocity_sqrt_lambda", okV);
+            std::printf("    g_vel = [% .9g % .9g % .9g | % .9g % .9g % .9g]\n",
+                        g_vel[0],g_vel[1],g_vel[2],g_vel[3],g_vel[4],g_vel[5]);
+        }
+
+        // --- 7c/7d: wrench at q = 0, qDot = 0 ---
+        {
+            Field<spatialVector> rfx;
+            t += dtCfd;
+            fire(t, dtCfd, [](rigidBodyModelState&){}, rfx);
+
+            const double l3 = LAM*LAM*LAM, l4 = l3*LAM;
+            const vector F_T(5.473e5, 0.0, -5.903e6), M_T(0.0, 3.886e7, 0.0);
+            const vector F_W = mv(Ry_(icPitchRad), F_T)/l3;
+            const vector M_W = mv(Ry_(icPitchRad), M_T)/l4;
+            const vector M_O = M_W + (TwrBs ^ F_W);   // TwrBs is a CFD-scale arm
+
+            const vector Fa = rfx[bodyIndex].l(), Ma = rfx[bodyIndex].w();
+            const bool okF =
+                closeAbs(Fa.x(), F_W.x(), 1e-9*mag(F_W)) &&
+                closeAbs(Fa.y(), F_W.y(), 1e-9*mag(F_W)) &&
+                closeAbs(Fa.z(), F_W.z(), 1e-9*mag(F_W));
+            const bool okM =
+                closeAbs(Ma.x(), M_O.x(), 1e-9*mag(M_O)) &&
+                closeAbs(Ma.y(), M_O.y(), 1e-9*mag(M_O)) &&
+                closeAbs(Ma.z(), M_O.z(), 1e-9*mag(M_O));
+            report("7c_scale_force_over_lambda3", okF);
+            report("7d_scale_moment_over_lambda4_with_cfd_arm", okM);
+            std::printf("    F_applied = [% .9g % .9g % .9g]  expect [% .9g % .9g % .9g]\n",
+                        Fa.x(),Fa.y(),Fa.z(), F_W.x(),F_W.y(),F_W.z());
+            std::printf("    M_applied = [% .9g % .9g % .9g]  expect [% .9g % .9g % .9g]\n",
+                        Ma.x(),Ma.y(),Ma.z(), M_O.x(),M_O.y(),M_O.z());
+        }
+
+        // --- 7e: 200 CFD steps of 0.37 DT (full-scale time) -> 74 fires ---
+        {
+            const double dtSmall = 0.37*fastDT/RT;
+            const int n0 = g_setCount;
+            for (int k = 0; k < 200; ++k)
+            {
+                Field<spatialVector> rfx;
+                t += dtSmall;
+                fire(t, dtSmall, [](rigidBodyModelState&){}, rfx);
+            }
+            const int fires = g_setCount - n0;
+            report("7e_scale_time_sync_fires_per_full_scale_DT", std::abs(fires - 74) <= 1);
+            std::printf("    fires=%d over 200 steps of 0.37 DT (expect 74 +- 1)\n", fires);
+        }
+    }
+
     // ----- summary ----------------------------------------------------------
     std::printf("\n");
     if (g_fail == 0)

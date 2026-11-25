@@ -228,6 +228,8 @@ Foam::RBD::restraints::of2Restraint::of2Restraint
     initialSurge_(0),
     initialSway_(0),
     initialHeave_(0),
+    scale_(1.0),
+    scaling_(),
     lastStepTime_(-GREAT),
     hasStepped_(false),
     cachedWrench_(Zero),
@@ -271,6 +273,14 @@ Foam::RBD::restraints::of2Restraint::of2Restraint
         << " fstFile=" << fstFilePath_
         << " towerBasePoint=" << towerBasePointBody_
         << endl;
+    if (scaling_.active())
+    {
+        Info<< " [OF2] Froude scale = " << scale_
+            << ": CFD model is 1:" << scale_
+            << ", OpenFAST runs at FULL scale. Motion sent to OpenFAST and"
+            << " loads returned are converted (see froudeScaling.hpp);"
+            << " dictionary lengths are CFD-scale." << endl;
+    }
     restoreRestartState();
     initOpenFAST();
 }
@@ -292,6 +302,8 @@ Foam::RBD::restraints::of2Restraint::of2Restraint
     initialSurge_(other.initialSurge_),
     initialSway_(other.initialSway_),
     initialHeave_(other.initialHeave_),
+    scale_(other.scale_),
+    scaling_(other.scaling_),
     lastStepTime_(-GREAT),
     hasStepped_(false),
     cachedWrench_(Zero),
@@ -730,6 +742,10 @@ void Foam::RBD::restraints::of2Restraint::restrain
                 << abort(FatalError);
         }
 
+        // Froude conversion CFD (model) -> OpenFAST (full scale). Identity when
+        // scale == 1. From here on disp/vel/acc are FULL-SCALE quantities.
+        scaling_.motionToFull(disp, vel, acc);
+
         // --------------------------------------------------------------------
         // STRONG-COUPLING snapshot / rollback. On the first corrector of a CFD
         // step, snapshot OpenFAST's start-of-step state. On each repeat
@@ -798,7 +814,9 @@ void Foam::RBD::restraints::of2Restraint::restrain
         // (no fire — the wrench is held). Each iteration pushes the CURRENT
         // (this-corrector) body state and reads the tower-base wrench back.
         // --------------------------------------------------------------------
-        accCfdTime_ += dt;
+        // accCfdTime_ is in OpenFAST (full-scale) seconds: a CFD interval dt
+        // corresponds to dt*sqrt(scale) of full-scale time.
+        accCfdTime_ += scaling_.timeToFull(dt);
         int  subSteps  = 0;
         vector lastF(Zero), lastM(Zero), lastRawM(Zero);
 
@@ -855,7 +873,12 @@ void Foam::RBD::restraints::of2Restraint::restrain
             // vertical (-W) instead of leaking W*sin(theta) into F_x.
             double F[3], M[3];
             OF2_GetTowerBaseReaction(F, M);
-            lastRawM = vector(M[0], M[1], M[2]);  // raw ED tower-base moment (diagnostic)
+            lastRawM = vector(M[0], M[1], M[2]);  // raw ED tower-base moment (diagnostic, FULL scale)
+            // Froude conversion OpenFAST (full) -> CFD (model): F/lambda^3 and
+            // the tower-base moment/lambda^4. Done HERE, on the moment about
+            // the tower base, before loadToWorld transfers it to the origin
+            // with the CFD-scale lever arm twrBsGlobal.
+            scaling_.loadToModel(F, M);
             frame_.loadToWorld
             (
                 R_of_inertialFromBody,
@@ -967,6 +990,8 @@ void Foam::RBD::restraints::of2Restraint::restrain
                 << "  Lacc=(" << acc[0] << "," << acc[1] << "," << acc[2] << ")m/s2";
             if (subSteps > 0)
             {
+                // F is the world-frame force APPLIED to the CFD body (CFD
+                // scale); Mraw is the raw ElastoDyn moment (full scale).
                 Info<< "  TwrBs F=" << lastF << " N"
                     << "  Mraw=" << lastRawM << " N-m" << endl;
             }
@@ -1176,6 +1201,15 @@ bool Foam::RBD::restraints::of2Restraint::read(const dictionary& dict)
     coeffs_.readIfPresent("initialSurge",             initialSurge_);
     coeffs_.readIfPresent("initialSway",              initialSway_);
     coeffs_.readIfPresent("initialHeave",             initialHeave_);
+    // Froude scale lambda = full-scale length / CFD length (see header).
+    coeffs_.readIfPresent("scale",                    scale_);
+    if (!scaling_.set(scale_))
+    {
+        FatalIOErrorInFunction(coeffs_)
+            << "scale must be a positive number (full-scale length / CFD "
+            << "length, e.g. 50 for a 1:50 model); got " << scale_
+            << exit(FatalIOError);
+    }
     // Strong-coupling wrench under-relaxation. relaxFactor_ is the initial /
     // warm-start factor; with useAitken_ (default true) the per-corrector factor
     // is then adapted by Aitken Δ² on the moment residual, clamped to
@@ -1220,6 +1254,7 @@ void Foam::RBD::restraints::of2Restraint::write(Ostream& os) const
     os.writeEntry("initialSurge",            initialSurge_);
     os.writeEntry("initialSway",             initialSway_);
     os.writeEntry("initialHeave",            initialHeave_);
+    os.writeEntry("scale",                   scale_);
     os.writeEntry("relaxFactor",             relaxFactor_);
     os.writeEntry("useAitken",               useAitken_);
     os.writeEntry("checkpointKeep",          checkpointKeep_);

@@ -33,6 +33,7 @@
 #include "DynamicList.H"
 #include "CouplingFrame.H"
 #include "aitkenRelaxation.hpp"
+#include "froudeScaling.hpp"
 
 #include <vector>
 
@@ -98,6 +99,27 @@ class of2Restraint
         scalar initialSurge_;
         scalar initialSway_;
         scalar initialHeave_;
+
+
+        //- Froude scale between the CFD model and the (always full-scale)
+        //  OpenFAST turbine: lambda = full-scale length / CFD length. Dict key
+        //  "scale"; default 1 (full-scale CFD: the conversion is the identity).
+        //
+        //  With scale = 50 the CFD case is a 1:50 Froude model while the OpenFAST
+        //  decks (structure, AeroDyn, airfoils, controller) stay the ORIGINAL
+        //  full-scale ones:
+        //    CFD -> OpenFAST : displacement x lambda, linear velocity
+        //                      x sqrt(lambda), angular velocity / sqrt(lambda),
+        //                      angular acceleration / lambda; angles and linear
+        //                      acceleration unchanged; elapsed time x sqrt(lambda)
+        //                      (OpenFAST keeps its full-scale DT).
+        //    OpenFAST -> CFD : tower-base force / lambda^3, moment / lambda^4.
+        //  Every length in THIS dictionary (towerBasePoint,
+        //  platformReferencePoint, initialSurge/Sway/Heave) is a CFD-scale
+        //  length, like the mesh. Same fluids and gravity on both sides.
+        //  See froudeScaling.hpp.
+        scalar scale_;
+        of2::FroudeScaling scaling_;
 
 
     // Runtime state (mutable: restrain() is const)
@@ -182,7 +204,9 @@ class of2Restraint
         //  for the numerical-diff acceleration; first call sends acc=0).
         mutable bool   accInitialized_;
 
-        //- Accumulated CFD wall-time since last FAST_Update fire. Drives the
+        //- Accumulated CFD time since last FAST_Update fire, expressed in
+        //  OpenFAST (full-scale) seconds: each CFD step adds dt*sqrt(scale).
+        //  Drives the
         //  sub-stepping loop: while accCfdTime_ >= fastDT_, call FAST_Update
         //  again. Keeps OpenFAST's internal time in sync with interFoam's
         //  adaptive wall-clock without forcing interFoam to use a fixed dt.
