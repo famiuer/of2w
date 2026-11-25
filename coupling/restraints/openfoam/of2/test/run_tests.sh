@@ -13,6 +13,9 @@ T1=$?
 g++ -std=c++17 -O2 -I.. aitken_test.cpp -o aitken_test
 ./aitken_test
 [ $? -ne 0 ] && T1=1
+g++ -std=c++17 -O2 -I.. froudeScaling_test.cpp -o froudeScaling_test
+./froudeScaling_test
+[ $? -ne 0 ] && T1=1
 
 echo
 echo "================= Tier 2: production CouplingFrame (Foam) ================"

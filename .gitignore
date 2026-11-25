@@ -60,6 +60,7 @@ slurm-*.out
 
 # Compiled test binaries (built by test/run_tests.sh)
 coupling/restraints/openfoam/of2/test/aitken_test
+coupling/restraints/openfoam/of2/test/froudeScaling_test
 coupling/restraints/openfoam/of2/test/frameAlgebra_test
 coupling/restraints/openfoam/of2/test/harness/testRestrainHarness
 *.dep
