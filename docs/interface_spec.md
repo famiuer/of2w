@@ -107,6 +107,44 @@ Behaviour:
   PtfmHeave/Surge/Sway (relative-from-initial convention).
 - Receives the wrench, applies it at `towerBasePoint`.
 
+#### Model-scale CFD with a full-scale turbine: `scale`
+
+```cpp
+        scale            50;    // optional; full-scale length / CFD length. Default 1
+```
+
+With `scale` > 1 the CFD case is a Froude-scaled model (1:`scale`) while
+OpenFAST keeps the ORIGINAL full-scale decks (structure, AeroDyn, airfoil
+tables, controller, DT, TMax). The restraint converts at the interface
+(`froudeScaling.hpp`, same fluids and gravity on both sides):
+
+| Direction | Quantity | Factor |
+|-----------|----------|--------|
+| CFD -> OpenFAST | surge, sway, heave | x `scale` |
+| CFD -> OpenFAST | roll, pitch, yaw | unchanged |
+| CFD -> OpenFAST | linear velocity | x sqrt(`scale`) |
+| CFD -> OpenFAST | angular velocity | / sqrt(`scale`) |
+| CFD -> OpenFAST | linear acceleration | unchanged |
+| CFD -> OpenFAST | angular acceleration | / `scale` |
+| CFD -> OpenFAST | elapsed time (step gating) | x sqrt(`scale`) |
+| OpenFAST -> CFD | tower-base force | / `scale`^3 |
+| OpenFAST -> CFD | tower-base moment | / `scale`^4 |
+
+Rules for a scaled case:
+- Every length in the restraint dictionary (`towerBasePoint`,
+  `platformReferencePoint`, `initialSurge/Sway/Heave`) is a CFD-scale
+  length, like the mesh. Angles are unchanged.
+- OpenFAST advances one (full-scale) DT each time the CFD has covered
+  DT / sqrt(`scale`) of model time; CFD `endTime` x sqrt(`scale`) must not
+  exceed the OpenFAST `TMax`.
+- The mooring restraint is separate and is NOT converted: its MoorDyn deck
+  must be the Froude-scaled model-scale deck.
+- The log line `[OF2] step ...` prints the state imposed on OpenFAST
+  (full scale), the force applied to the CFD body (CFD scale) and the raw
+  ElastoDyn moment `Mraw` (full scale).
+- `scale 1` (or omitted) is the identity and leaves full-scale cases
+  unchanged bit for bit.
+
 ### `moorDynRestraint` (from foamMooring, used together) — selectable name `moorDynR2`
 
 ```cpp
