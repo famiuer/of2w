@@ -179,6 +179,12 @@ True          TabDelim    - Use tab delimiters in text tabular output file? (fla
 "TwrBsMxt"                - Side-to-side bending moment at the base of the tower (platform)
 "TwrBsMyt"                - Fore-aft     bending moment at the base of the tower (platform)
 "TwrBsMzt"                - Yaw                  moment at the base of the tower (platform)
+"PtfmTVxi"                - Platform translational velocity, inertial frame (x)
+"PtfmTVyi"                - Platform translational velocity, inertial frame (y)
+"PtfmTVzi"                - Platform translational velocity, inertial frame (z)
+"PtfmRVxi"                - Platform rotational    velocity, inertial frame (x)
+"PtfmRVyi"                - Platform rotational    velocity, inertial frame (y)
+"PtfmRVzi"                - Platform rotational    velocity, inertial frame (z)
 END of OutList section (the word "END" must appear in the first 3 columns of the last OutList line)
 ====== Outputs for all blade stations (same ending as above for Spn1.... =========================== [optional section]
           1   BldNd_BladesOut     - Number of blades to output all node information at.  Up to number of blades on turbine. (-)

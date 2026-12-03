@@ -26,6 +26,9 @@ Everything else — hull geometry, mesh setup, numerics, initial fields and
 the full-scale OpenFAST decks — is copied from `../06_wave_turbine` by
 `./collect` (called by `./mesh`). No mesh is stored: `./mesh` builds the
 case-06 mesh at full scale and shrinks it by 1/50 after the zones are set.
+The controller library is copied with the rest: build it first
+(`./scripts/build_discon.sh`, done by `bootstrap.sh`), or run that script
+again after `./collect`.
 
 ## Units and times
 
