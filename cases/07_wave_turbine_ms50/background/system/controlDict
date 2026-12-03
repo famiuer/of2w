@@ -1,0 +1,163 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2306                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           dictionary;
+    object          controlDict;
+}
+
+application     overWaveDyMFoam;
+
+libs            ( overset fvMotionSolvers "librigidBodyMooring.so" );
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         53.740115;
+
+deltaT          0.00028284271;
+
+writeControl    adjustableRunTime;
+
+writeInterval   0.14142136;
+
+purgeWrite      2;
+
+writeFormat     binary;
+
+writePrecision  8;
+
+writeCompression on;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable yes;
+
+adjustTimeStep  yes;
+
+maxCo           0.5;
+
+maxAlphaCo      0.25;
+
+maxDeltaT       0.001767767;
+
+functions
+{
+    forces
+    {
+        type            forces;
+        libs            ( forces );
+        patches         ( float );
+        rhoInf          1025;
+        log             on;
+        writeControl    timeStep;
+        writeInterval   1;
+        CofR            ( 0.122936 0 -0.268572 );
+    }
+    waterVolume
+    {
+        type            volFieldValue;
+        libs            ( fieldFunctionObjects );
+        fields          ( alpha.water );
+        operation       volIntegrate;
+        regionType      all;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             on;
+        writeFields     no;
+    }
+    waterVolumeC1
+    {
+        type            volFieldValue;
+        libs            ( fieldFunctionObjects );
+        fields          ( alpha.water );
+        operation       volIntegrate;
+        regionType      cellZone;
+        name            c1Zone;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             off;
+        writeFields     no;
+    }
+    waterFluxInlet
+    {
+        type            surfaceFieldValue;
+        libs            ( fieldFunctionObjects );
+        regionType      patch;
+        name            inlet;
+        operation       sum;
+        fields          ( phi );
+        surfaceFormat   none;
+        writeFields     no;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             off;
+    }
+    waterFluxOutlet
+    {
+        type            surfaceFieldValue;
+        libs            ( fieldFunctionObjects );
+        regionType      patch;
+        name            outlet;
+        operation       sum;
+        fields          ( phi );
+        surfaceFormat   none;
+        writeFields     no;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             off;
+    }
+    UMinMax
+    {
+        type            fieldMinMax;
+        libs            ( fieldFunctionObjects );
+        fields          ( U );
+        mode            magnitude;
+        location        yes;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             on;
+    }
+    surfaceElevation
+    {
+        type            surfaceElevation;
+        libs            ( "libwaves2FoamSampling.so" );
+        writeControl    adjustableRunTime;
+        writeInterval   0.0141421;
+        setFormat       raw;
+        interpolationScheme cellPoint;
+        fields          ( alpha.water );
+        sets            ( y0_000 { type uniform ; axis z ; start ( -7.92 0 -0.24 ) ; end ( -7.92 0 0.24 ) ; nPoints 200 ; } y0_001 { type uniform ; axis z ; start ( -7.68 0 -0.24 ) ; end ( -7.68 0 0.24 ) ; nPoints 200 ; } y0_002 { type uniform ; axis z ; start ( -7.44 0 -0.24 ) ; end ( -7.44 0 0.24 ) ; nPoints 200 ; } y0_003 { type uniform ; axis z ; start ( -7.2 0 -0.24 ) ; end ( -7.2 0 0.24 ) ; nPoints 200 ; } y0_004 { type uniform ; axis z ; start ( -6.96 0 -0.24 ) ; end ( -6.96 0 0.24 ) ; nPoints 200 ; } y0_005 { type uniform ; axis z ; start ( -6.72 0 -0.24 ) ; end ( -6.72 0 0.24 ) ; nPoints 200 ; } y0_006 { type uniform ; axis z ; start ( -6.48 0 -0.24 ) ; end ( -6.48 0 0.24 ) ; nPoints 200 ; } y0_007 { type uniform ; axis z ; start ( -6.24 0 -0.24 ) ; end ( -6.24 0 0.24 ) ; nPoints 200 ; } y0_008 { type uniform ; axis z ; start ( -6 0 -0.24 ) ; end ( -6 0 0.24 ) ; nPoints 200 ; } y0_009 { type uniform ; axis z ; start ( -5.76 0 -0.24 ) ; end ( -5.76 0 0.24 ) ; nPoints 200 ; } y0_010 { type uniform ; axis z ; start ( -5.52 0 -0.24 ) ; end ( -5.52 0 0.24 ) ; nPoints 200 ; } y0_011 { type uniform ; axis z ; start ( -5.28 0 -0.24 ) ; end ( -5.28 0 0.24 ) ; nPoints 200 ; } y0_012 { type uniform ; axis z ; start ( -5.04 0 -0.24 ) ; end ( -5.04 0 0.24 ) ; nPoints 200 ; } y0_013 { type uniform ; axis z ; start ( -4.8 0 -0.24 ) ; end ( -4.8 0 0.24 ) ; nPoints 200 ; } y0_014 { type uniform ; axis z ; start ( -4.56 0 -0.24 ) ; end ( -4.56 0 0.24 ) ; nPoints 200 ; } y0_015 { type uniform ; axis z ; start ( -4.32 0 -0.24 ) ; end ( -4.32 0 0.24 ) ; nPoints 200 ; } y0_016 { type uniform ; axis z ; start ( -4.08 0 -0.24 ) ; end ( -4.08 0 0.24 ) ; nPoints 200 ; } y0_017 { type uniform ; axis z ; start ( -3.84 0 -0.24 ) ; end ( -3.84 0 0.24 ) ; nPoints 200 ; } y0_018 { type uniform ; axis z ; start ( -3.6 0 -0.24 ) ; end ( -3.6 0 0.24 ) ; nPoints 200 ; } y0_019 { type uniform ; axis z ; start ( -3.36 0 -0.24 ) ; end ( -3.36 0 0.24 ) ; nPoints 200 ; } y0_020 { type uniform ; axis z ; start ( -3.12 0 -0.24 ) ; end ( -3.12 0 0.24 ) ; nPoints 200 ; } y0_021 { type uniform ; axis z ; start ( -2.88 0 -0.24 ) ; end ( -2.88 0 0.24 ) ; nPoints 200 ; } y0_022 { type uniform ; axis z ; start ( -2.64 0 -0.24 ) ; end ( -2.64 0 0.24 ) ; nPoints 200 ; } y0_023 { type uniform ; axis z ; start ( -2.4 0 -0.24 ) ; end ( -2.4 0 0.24 ) ; nPoints 200 ; } y0_024 { type uniform ; axis z ; start ( -2.16 0 -0.24 ) ; end ( -2.16 0 0.24 ) ; nPoints 200 ; } y0_025 { type uniform ; axis z ; start ( -1.92 0 -0.24 ) ; end ( -1.92 0 0.24 ) ; nPoints 200 ; } y0_026 { type uniform ; axis z ; start ( -1.68 0 -0.24 ) ; end ( -1.68 0 0.24 ) ; nPoints 200 ; } y0_027 { type uniform ; axis z ; start ( -1.44 0 -0.24 ) ; end ( -1.44 0 0.24 ) ; nPoints 200 ; } y0_028 { type uniform ; axis z ; start ( -1.2 0 -0.24 ) ; end ( -1.2 0 0.24 ) ; nPoints 200 ; } y0_029 { type uniform ; axis z ; start ( -1.08 0 -0.24 ) ; end ( -1.08 0 0.24 ) ; nPoints 200 ; } y0_030 { type uniform ; axis z ; start ( 0.96 0 -0.24 ) ; end ( 0.96 0 0.24 ) ; nPoints 200 ; } y0_031 { type uniform ; axis z ; start ( 1.2 0 -0.24 ) ; end ( 1.2 0 0.24 ) ; nPoints 200 ; } y0_032 { type uniform ; axis z ; start ( 1.44 0 -0.24 ) ; end ( 1.44 0 0.24 ) ; nPoints 200 ; } y0_033 { type uniform ; axis z ; start ( 1.68 0 -0.24 ) ; end ( 1.68 0 0.24 ) ; nPoints 200 ; } y0_034 { type uniform ; axis z ; start ( 1.92 0 -0.24 ) ; end ( 1.92 0 0.24 ) ; nPoints 200 ; } y0_035 { type uniform ; axis z ; start ( 2.16 0 -0.24 ) ; end ( 2.16 0 0.24 ) ; nPoints 200 ; } y0_036 { type uniform ; axis z ; start ( 2.4 0 -0.24 ) ; end ( 2.4 0 0.24 ) ; nPoints 200 ; } y0_037 { type uniform ; axis z ; start ( 2.64 0 -0.24 ) ; end ( 2.64 0 0.24 ) ; nPoints 200 ; } y0_038 { type uniform ; axis z ; start ( 2.88 0 -0.24 ) ; end ( 2.88 0 0.24 ) ; nPoints 200 ; } y0_039 { type uniform ; axis z ; start ( 3.12 0 -0.24 ) ; end ( 3.12 0 0.24 ) ; nPoints 200 ; } y0_040 { type uniform ; axis z ; start ( 3.36 0 -0.24 ) ; end ( 3.36 0 0.24 ) ; nPoints 200 ; } y0_041 { type uniform ; axis z ; start ( 3.6 0 -0.24 ) ; end ( 3.6 0 0.24 ) ; nPoints 200 ; } y0_042 { type uniform ; axis z ; start ( 3.84 0 -0.24 ) ; end ( 3.84 0 0.24 ) ; nPoints 200 ; } y0_043 { type uniform ; axis z ; start ( 4.08 0 -0.24 ) ; end ( 4.08 0 0.24 ) ; nPoints 200 ; } y0_044 { type uniform ; axis z ; start ( 4.32 0 -0.24 ) ; end ( 4.32 0 0.24 ) ; nPoints 200 ; } y0_045 { type uniform ; axis z ; start ( 4.56 0 -0.24 ) ; end ( 4.56 0 0.24 ) ; nPoints 200 ; } y0_046 { type uniform ; axis z ; start ( 4.8 0 -0.24 ) ; end ( 4.8 0 0.24 ) ; nPoints 200 ; } y0_047 { type uniform ; axis z ; start ( 5.04 0 -0.24 ) ; end ( 5.04 0 0.24 ) ; nPoints 200 ; } y0_048 { type uniform ; axis z ; start ( 5.28 0 -0.24 ) ; end ( 5.28 0 0.24 ) ; nPoints 200 ; } y0_049 { type uniform ; axis z ; start ( 5.52 0 -0.24 ) ; end ( 5.52 0 0.24 ) ; nPoints 200 ; } y0_050 { type uniform ; axis z ; start ( 5.76 0 -0.24 ) ; end ( 5.76 0 0.24 ) ; nPoints 200 ; } y0_051 { type uniform ; axis z ; start ( 6 0 -0.24 ) ; end ( 6 0 0.24 ) ; nPoints 200 ; } y0_052 { type uniform ; axis z ; start ( 6.24 0 -0.24 ) ; end ( 6.24 0 0.24 ) ; nPoints 200 ; } y0_053 { type uniform ; axis z ; start ( 6.48 0 -0.24 ) ; end ( 6.48 0 0.24 ) ; nPoints 200 ; } y0_054 { type uniform ; axis z ; start ( 6.72 0 -0.24 ) ; end ( 6.72 0 0.24 ) ; nPoints 200 ; } y0_055 { type uniform ; axis z ; start ( 6.96 0 -0.24 ) ; end ( 6.96 0 0.24 ) ; nPoints 200 ; } y0_056 { type uniform ; axis z ; start ( 7.2 0 -0.24 ) ; end ( 7.2 0 0.24 ) ; nPoints 200 ; } y0_057 { type uniform ; axis z ; start ( 7.44 0 -0.24 ) ; end ( 7.44 0 0.24 ) ; nPoints 200 ; } y0_058 { type uniform ; axis z ; start ( 7.68 0 -0.24 ) ; end ( 7.68 0 0.24 ) ; nPoints 200 ; } y0_059 { type uniform ; axis z ; start ( 7.92 0 -0.24 ) ; end ( 7.92 0 0.24 ) ; nPoints 200 ; } y0_060 { type uniform ; axis z ; start ( 8.16 0 -0.24 ) ; end ( 8.16 0 0.24 ) ; nPoints 200 ; } y0_061 { type uniform ; axis z ; start ( 8.4 0 -0.24 ) ; end ( 8.4 0 0.24 ) ; nPoints 200 ; } y0_062 { type uniform ; axis z ; start ( 8.64 0 -0.24 ) ; end ( 8.64 0 0.24 ) ; nPoints 200 ; } y0_063 { type uniform ; axis z ; start ( 8.88 0 -0.24 ) ; end ( 8.88 0 0.24 ) ; nPoints 200 ; } y0_064 { type uniform ; axis z ; start ( 9.12 0 -0.24 ) ; end ( 9.12 0 0.24 ) ; nPoints 200 ; } y0_065 { type uniform ; axis z ; start ( 9.36 0 -0.24 ) ; end ( 9.36 0 0.24 ) ; nPoints 200 ; } y0_066 { type uniform ; axis z ; start ( 9.6 0 -0.24 ) ; end ( 9.6 0 0.24 ) ; nPoints 200 ; } y0_067 { type uniform ; axis z ; start ( 9.84 0 -0.24 ) ; end ( 9.84 0 0.24 ) ; nPoints 200 ; } y0_068 { type uniform ; axis z ; start ( 10.08 0 -0.24 ) ; end ( 10.08 0 0.24 ) ; nPoints 200 ; } y0_069 { type uniform ; axis z ; start ( 10.32 0 -0.24 ) ; end ( 10.32 0 0.24 ) ; nPoints 200 ; } y0_070 { type uniform ; axis z ; start ( 10.56 0 -0.24 ) ; end ( 10.56 0 0.24 ) ; nPoints 200 ; } y0_071 { type uniform ; axis z ; start ( 10.8 0 -0.24 ) ; end ( 10.8 0 0.24 ) ; nPoints 200 ; } ym60_000 { type uniform ; axis z ; start ( -7.8 -1.2 -0.24 ) ; end ( -7.8 -1.2 0.24 ) ; nPoints 200 ; } ym60_001 { type uniform ; axis z ; start ( -6.6 -1.2 -0.24 ) ; end ( -6.6 -1.2 0.24 ) ; nPoints 200 ; } ym60_002 { type uniform ; axis z ; start ( -5.4 -1.2 -0.24 ) ; end ( -5.4 -1.2 0.24 ) ; nPoints 200 ; } ym60_003 { type uniform ; axis z ; start ( -4.2 -1.2 -0.24 ) ; end ( -4.2 -1.2 0.24 ) ; nPoints 200 ; } ym60_004 { type uniform ; axis z ; start ( -3 -1.2 -0.24 ) ; end ( -3 -1.2 0.24 ) ; nPoints 200 ; } ym60_005 { type uniform ; axis z ; start ( -1.8 -1.2 -0.24 ) ; end ( -1.8 -1.2 0.24 ) ; nPoints 200 ; } ym60_006 { type uniform ; axis z ; start ( -0.6 -1.2 -0.24 ) ; end ( -0.6 -1.2 0.24 ) ; nPoints 200 ; } ym60_007 { type uniform ; axis z ; start ( 0.6 -1.2 -0.24 ) ; end ( 0.6 -1.2 0.24 ) ; nPoints 200 ; } ym60_008 { type uniform ; axis z ; start ( 1.8 -1.2 -0.24 ) ; end ( 1.8 -1.2 0.24 ) ; nPoints 200 ; } ym60_009 { type uniform ; axis z ; start ( 3 -1.2 -0.24 ) ; end ( 3 -1.2 0.24 ) ; nPoints 200 ; } ym60_010 { type uniform ; axis z ; start ( 4.2 -1.2 -0.24 ) ; end ( 4.2 -1.2 0.24 ) ; nPoints 200 ; } ym60_011 { type uniform ; axis z ; start ( 5.4 -1.2 -0.24 ) ; end ( 5.4 -1.2 0.24 ) ; nPoints 200 ; } ym60_012 { type uniform ; axis z ; start ( 6.6 -1.2 -0.24 ) ; end ( 6.6 -1.2 0.24 ) ; nPoints 200 ; } ym60_013 { type uniform ; axis z ; start ( 7.8 -1.2 -0.24 ) ; end ( 7.8 -1.2 0.24 ) ; nPoints 200 ; } ym60_014 { type uniform ; axis z ; start ( 9 -1.2 -0.24 ) ; end ( 9 -1.2 0.24 ) ; nPoints 200 ; } ym60_015 { type uniform ; axis z ; start ( 10.2 -1.2 -0.24 ) ; end ( 10.2 -1.2 0.24 ) ; nPoints 200 ; } yp60_000 { type uniform ; axis z ; start ( -7.8 1.2 -0.24 ) ; end ( -7.8 1.2 0.24 ) ; nPoints 200 ; } yp60_001 { type uniform ; axis z ; start ( -6.6 1.2 -0.24 ) ; end ( -6.6 1.2 0.24 ) ; nPoints 200 ; } yp60_002 { type uniform ; axis z ; start ( -5.4 1.2 -0.24 ) ; end ( -5.4 1.2 0.24 ) ; nPoints 200 ; } yp60_003 { type uniform ; axis z ; start ( -4.2 1.2 -0.24 ) ; end ( -4.2 1.2 0.24 ) ; nPoints 200 ; } yp60_004 { type uniform ; axis z ; start ( -3 1.2 -0.24 ) ; end ( -3 1.2 0.24 ) ; nPoints 200 ; } yp60_005 { type uniform ; axis z ; start ( -1.8 1.2 -0.24 ) ; end ( -1.8 1.2 0.24 ) ; nPoints 200 ; } yp60_006 { type uniform ; axis z ; start ( -0.6 1.2 -0.24 ) ; end ( -0.6 1.2 0.24 ) ; nPoints 200 ; } yp60_007 { type uniform ; axis z ; start ( 0.6 1.2 -0.24 ) ; end ( 0.6 1.2 0.24 ) ; nPoints 200 ; } yp60_008 { type uniform ; axis z ; start ( 1.8 1.2 -0.24 ) ; end ( 1.8 1.2 0.24 ) ; nPoints 200 ; } yp60_009 { type uniform ; axis z ; start ( 3 1.2 -0.24 ) ; end ( 3 1.2 0.24 ) ; nPoints 200 ; } yp60_010 { type uniform ; axis z ; start ( 4.2 1.2 -0.24 ) ; end ( 4.2 1.2 0.24 ) ; nPoints 200 ; } yp60_011 { type uniform ; axis z ; start ( 5.4 1.2 -0.24 ) ; end ( 5.4 1.2 0.24 ) ; nPoints 200 ; } yp60_012 { type uniform ; axis z ; start ( 6.6 1.2 -0.24 ) ; end ( 6.6 1.2 0.24 ) ; nPoints 200 ; } yp60_013 { type uniform ; axis z ; start ( 7.8 1.2 -0.24 ) ; end ( 7.8 1.2 0.24 ) ; nPoints 200 ; } yp60_014 { type uniform ; axis z ; start ( 9 1.2 -0.24 ) ; end ( 9 1.2 0.24 ) ; nPoints 200 ; } yp60_015 { type uniform ; axis z ; start ( 10.2 1.2 -0.24 ) ; end ( 10.2 1.2 0.24 ) ; nPoints 200 ; } ring_ym54 { type uniform ; axis z ; start ( 0 -1.08 -0.24 ) ; end ( 0 -1.08 0.24 ) ; nPoints 200 ; } ring_yp54 { type uniform ; axis z ; start ( 0 1.08 -0.24 ) ; end ( 0 1.08 0.24 ) ; nPoints 200 ; } );
+    }
+    uProbes
+    {
+        type            probes;
+        libs            ( sampling );
+        writeControl    adjustableRunTime;
+        writeInterval   0.0141421;
+        fields          ( U );
+        probeLocations  ( ( -4 0 -1.58 ) ( -4 0 -1.4 ) ( -4 0 -1.2 ) ( -4 0 -1 ) ( -4 0 -0.8 ) ( -4 0 -0.6 ) ( -4 0 -0.5 ) ( -4 0 -0.4 ) ( -4 0 -0.32 ) ( -4 0 -0.24 ) ( -4 0 -0.18 ) ( -4 0 -0.14 ) ( -4 0 -0.1 ) ( -4 0 -0.08 ) ( -4 0 -0.06 ) ( -2 0 -1.58 ) ( -2 0 -1.4 ) ( -2 0 -1.2 ) ( -2 0 -1 ) ( -2 0 -0.8 ) ( -2 0 -0.6 ) ( -2 0 -0.5 ) ( -2 0 -0.4 ) ( -2 0 -0.32 ) ( -2 0 -0.24 ) ( -2 0 -0.18 ) ( -2 0 -0.14 ) ( -2 0 -0.1 ) ( -2 0 -0.08 ) ( -2 0 -0.06 ) ( 3 0 -1.58 ) ( 3 0 -1.4 ) ( 3 0 -1.2 ) ( 3 0 -1 ) ( 3 0 -0.8 ) ( 3 0 -0.6 ) ( 3 0 -0.5 ) ( 3 0 -0.4 ) ( 3 0 -0.32 ) ( 3 0 -0.24 ) ( 3 0 -0.18 ) ( 3 0 -0.14 ) ( 3 0 -0.1 ) ( 3 0 -0.08 ) ( 3 0 -0.06 ) );
+    }
+    rigidBodyState
+    {
+        type            of2RigidBodyStateWriter;
+        libs            ( "libOF2.so" );
+        writeControl    writeTime;
+    }
+}
+
+
+// ************************************************************************* //

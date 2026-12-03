@@ -1,0 +1,17 @@
+# shared inputs copied from ../06_wave_turbine by ./collect
+/floatingBody/
+/background/0.orig/
+/background/5MW_Baseline/
+/background/openfast/
+/background/constant/g
+/background/constant/transportProperties
+/background/constant/turbulenceProperties
+/background/constant/dynamicMeshDict_static
+/background/constant/waveProperties
+/background/system/blockMeshDict
+/background/system/decomposeParDict
+/background/system/fvSchemes
+/background/system/fvSolution
+/background/system/meshQualityDict
+/background/system/setFieldsDict
+/background/system/topoSetDict

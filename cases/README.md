@@ -1,8 +1,8 @@
 # OF2W test cases
 
-Seven self-contained cases, each with a `run.sh`; cases 00-05 end with a
-`check.py` that prints PASS/FAIL (06 is a showcase — success is the run
-completing). Prerequisite: OpenFOAM v2306 env sourced + OF2W built.
+Eight cases, each with a `run.sh`; cases 00-05 end with a
+`check.py` that prints PASS/FAIL (06 and 07 are showcases — success is the
+run completing). Prerequisite: OpenFOAM v2306 env sourced + OF2W built.
 
 | Case | Verifies | Scale |
 |---|---|---|
@@ -13,6 +13,7 @@ completing). Prerequisite: OpenFOAM v2306 env sourced + OF2W built.
 | `04_wavecurrent2d` | wave + current, Doppler | hours, 16 cores |
 | `05_pitch_decay` | free decay vs OpenFAST | ~1 day, 10 cores |
 | `06_wave_turbine` | waves + running turbine | days, 48 cores |
+| `07_wave_turbine_ms50` | case 06 as a 1:50 model (`scale` key); shares its inputs with 06 | days, 48 cores |
 
 ```sh
 cd 01_minimal_coupling && ./run.sh     # one case  (NP=<n> to override)

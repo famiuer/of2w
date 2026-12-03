@@ -1,0 +1,102 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2306                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+//
+
+dynamicFvMesh       dynamicOversetFvMesh;
+
+motionSolver        rigidBodyMotion;
+
+motionSolverLibs
+(
+    rigidBodyMeshMotion
+    "librigidBodyMooring.so"
+    "libOF2.so"
+);
+
+rigidBodyMotionCoeffs
+{
+    report          on;
+
+    solver
+    {
+        type        Newmark;
+    }
+
+    accelerationRelaxation  0.2;
+    accelerationDamping     1.0;
+
+    bodies
+    {
+        platformBody
+        {
+            type            rigidBody;
+            parent          root;
+
+            centreOfMass    (0.122936 0 -0.268572);
+            mass            107.784;
+            inertia         (21.8464 0 0 21.8464 0 39.232);
+
+            transform       (1 0 0 0 1 0 0 0 1) (0 0 0);
+
+            joint           { type floating; }   // full 6-DOF (aero thrust excites surge+pitch+...)
+
+            patches         (float);
+            innerDistance   2;
+            outerDistance   2.02;
+        }
+    }
+
+    restraints
+    {
+        mooring
+        {
+            type             moorDynR2;
+            body             platformBody;
+            couplingMode     "BODY";
+            inputFile        "Mooring/lines_oc4.txt";
+            bodies           ( platformBody );
+            writeMooringVTK  false;
+            vtkPrefix        "oc4_overset_pitch";   // unused while VTK off
+            vtkStartTime     0;
+            outerCorrector   3;
+        }
+
+
+        aero
+        {
+            type             OpenFast;
+            body             platformBody;
+            fstFile          "openfast/derisk.fst";
+            scale            50;   // CFD is 1:50; OpenFAST decks are full scale
+            towerBasePoint   (0.129176 0 0.200586);
+
+            platformReferencePoint (0.126516 0 0.000604);
+
+            initialSurge     0.1265164;
+            initialSway      0;
+            initialHeave     0.0006042;
+            initialRoll      0;
+            initialPitch     0.76184;
+            initialYaw       0;
+
+            relaxFactor      0.5;
+            useAitken        true;
+            verbose          true;
+        }
+    }
+}
+
+// ************************************************************************* //

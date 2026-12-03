@@ -1,0 +1,35 @@
+#!/bin/sh
+# Copy the inputs this case shares with ../06_wave_turbine (hull geometry,
+# mesh setup, numerics, initial fields, full-scale OpenFAST decks). Only the
+# files that differ at 1:50 are kept in this folder. Existing files are left
+# alone, so it is safe to run again. Called by ./mesh.
+ROOT=$(cd "$(dirname "$0")" && pwd)
+SRC="$ROOT/../06_wave_turbine"
+[ -d "$SRC/background" ] || { echo "ERROR: $SRC not found"; exit 1; }
+for f in \
+    floatingBody/system \
+    floatingBody/constant/triSurface/float.stl.gz \
+    floatingBody/constant/triSurface/float.eMesh \
+    background/0.orig \
+    background/5MW_Baseline \
+    background/openfast \
+    background/constant/g \
+    background/constant/transportProperties \
+    background/constant/turbulenceProperties \
+    background/constant/dynamicMeshDict_static \
+    background/system/blockMeshDict \
+    background/system/decomposeParDict \
+    background/system/fvSchemes \
+    background/system/fvSolution \
+    background/system/meshQualityDict \
+    background/system/setFieldsDict \
+    background/system/topoSetDict
+do
+    [ -e "$ROOT/$f" ] && continue
+    [ -e "$SRC/$f" ] || { echo "ERROR: missing $SRC/$f"; exit 1; }
+    mkdir -p "$(dirname "$ROOT/$f")"
+    cp -r "$SRC/$f" "$ROOT/$f" || exit 1
+done
+# never reuse OpenFAST outputs or checkpoints of a case-06 run
+rm -f "$ROOT"/background/openfast/*.out "$ROOT"/background/openfast/*.outb \
+      "$ROOT"/background/openfast/*.sum "$ROOT"/background/openfast/*.chkp
