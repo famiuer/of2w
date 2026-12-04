@@ -150,9 +150,10 @@ model of case `06_wave_turbine` with the original full-scale OpenFAST decks
 and `scale 50` was compared with the full-scale run over 120 s (15 wave
 periods). Root-mean-square difference relative to the full-scale range:
 pitch 1.0 %, heave 1.3 %, rotor thrust 1.4 %, tower-base pitch moment
-1.6 %, rotor speed 1.3 %, surge 4.0 %. The linear-velocity factor is
-covered by the unit and harness tests only; it has not been checked
-separately in a coupled run. Scaling the model does not reduce the run
+1.6 %, rotor speed 1.3 %, surge 4.0 %. The motion factors were checked in a
+coupled run: the time derivative of each platform displacement reported
+by OpenFAST matches the reported velocity (ratio 0.998-1.001 for surge,
+sway, heave, roll and pitch). Scaling the model does not reduce the run
 time (same mesh and number of steps).
 
 ### `moorDynRestraint` (from foamMooring, used together) — selectable name `moorDynR2`

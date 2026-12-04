@@ -55,4 +55,9 @@ rotor speed 1.3 %, surge 4.0 %. Delivered wave height 0.1235 m.
 Not explained: a slow sway oscillation (+0.39 / -0.22 m in full-scale
 units, against +/-0.09 m at full scale) and a -0.12 m mean surge offset.
 
+A second run from a fresh clone (hold leg + 10 s) repeated the first one
+to 0.2-0.7 % in the motions and 1.2-1.4 % in thrust and tower-base moment;
+the load difference is isolated single-row spikes that fall at different
+instants in the two runs.
+
 This is a showcase (no check script).
