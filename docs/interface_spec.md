@@ -145,7 +145,7 @@ Rules for a scaled case:
 - `scale 1` (or omitted) is the identity and leaves full-scale cases
   unchanged bit for bit.
 
-Status of the check (development branch, not yet in a release): a 1:50
+Status of the check: a 1:50
 model of case `06_wave_turbine` with the original full-scale OpenFAST decks
 and `scale 50` was compared with the full-scale run over 120 s (15 wave
 periods). Root-mean-square difference relative to the full-scale range:

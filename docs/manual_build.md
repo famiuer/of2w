@@ -48,6 +48,9 @@ branches move:
 | stabRAS       | `https://github.com/famiuer/stabRAS_v1712.git` (fork) | `f066370` (branch `of2306-port`) |
 | waves2Foam    | `https://github.com/famiuer/waves2Foam.git` (fork)    | `19be3f1` (branch `of2-coupling-v0.1`) |
 
+OF2W v0.2.0 uses the same submodule commits (the forks are unchanged,
+so there is no `of2w-v0.2.0` fork tag).
+
 You can bump these later by `cd external/<name> && git checkout <newer>`,
 then committing the submodule pointer.
 

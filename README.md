@@ -55,6 +55,19 @@ Details: [installation](INSTALL.md).
 | `external/` | pinned submodules: OpenFAST, waves2Foam, MoorDyn, foamMooring, stabRAS |
 | `docs/` | container guide, manual build, release procedure, design notes |
 
+## Model-scale CFD (v0.2)
+
+The CFD side can be a Froude-scaled model while OpenFAST keeps the
+full-scale turbine: set `scale <ratio>;` in the OpenFAST restraint and
+the coupling converts motion and loads. Case
+[`07_wave_turbine_ms50`](cases/07_wave_turbine_ms50/README.md) is case 06
+at 1:50; pitch, heave, thrust and tower-base moment agree with the
+full-scale run within 2 % over 120 s. Details:
+[interface spec](docs/interface_spec.md).
+
+The container image is still 0.1.2 and does not include `scale`; use the
+native build for it.
+
 ## Validation
 
 OC4-DeepCwind free decay in all six DOFs against OpenFAST baselines;
