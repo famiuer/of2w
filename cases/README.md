@@ -13,7 +13,7 @@ run completing). Prerequisite: OpenFOAM v2306 env sourced + OF2W built.
 | `04_wavecurrent2d` | wave + current, Doppler | hours, 16 cores |
 | `05_pitch_decay` | free decay vs OpenFAST | ~1 day, 10 cores |
 | `06_wave_turbine` | waves + running turbine | days, 48 cores |
-| `07_wave_turbine_ms50` | case 06 as a 1:50 model (`scale` key); shares its inputs with 06 | days, 48 cores |
+| `07_wave_turbine_ms50` | case 06 as a 1:50 model (`scale` key); shares its inputs with 06 | days, 64 cores |
 
 ```sh
 cd 01_minimal_coupling && ./run.sh     # one case  (NP=<n> to override)

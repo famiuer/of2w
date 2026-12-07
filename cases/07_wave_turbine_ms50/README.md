@@ -33,10 +33,17 @@ again after `./collect`.
 ## Units and times
 
 - CFD lengths are model scale; CFD time is model time = full-scale time / sqrt(50).
-- Release at 11.31368 s (80 s full scale); field write interval 0.707105 s
+- Release at 11.31368 s (79.9998 s full scale); field write interval 0.707105 s
   (5 s); default coupled leg `NWRITE=12` intervals (60 s full scale).
 - OpenFAST files and outputs (`openfast/derisk.out`) are in full-scale
   units and full-scale time. Mooring outputs are model scale.
+
+## Coupling library
+
+`run.sh` stops before meshing if the `libOF2.so` on `LD_LIBRARY_PATH` has
+no `scale` support (any build before v0.2.0, including the 0.1.2 container
+image). Such a library ignores the key without a message and the result
+would be wrong.
 
 ## Cost
 
@@ -48,16 +55,25 @@ coupled leg.
 
 ## Check against case 06
 
+This is a consistency check between the two scales (same code, mesh and
+wave setup, one operating point, laminar CFD), not a comparison with
+measurements. The force conversion assumes the same water density at
+both scales.
+
 Run to 120 s after release and compared with the full-scale run
 (root-mean-square difference relative to the full-scale range): pitch
 1.0 %, heave 1.3 %, rotor thrust 1.4 %, tower-base pitch moment 1.6 %,
 rotor speed 1.3 %, surge 4.0 %. Delivered wave height 0.1235 m.
 Not explained: a slow sway oscillation (+0.39 / -0.22 m in full-scale
 units, against +/-0.09 m at full scale) and a -0.12 m mean surge offset.
+In the first 60 s the same measure gives roll 9 %, yaw 16 % and sway 106 %.
 
 A second run from a fresh clone (hold leg + 10 s) repeated the first one
-to 0.2-0.7 % in the motions and 1.2-1.4 % in thrust and tower-base moment;
-the load difference is isolated single-row spikes that fall at different
-instants in the two runs.
+to 0.2-0.7 % in the motions, 1.05 % in rotor speed and 1.2-1.4 % in thrust
+and tower-base moment. The limit set before the run was 1 %, so the loads
+did not meet it; the load difference is isolated single-row spikes that
+fall at different instants in the two runs. Two runs of the same input
+therefore differ by about as much as the two scales differ in the loads.
+The clone used libraries built beforehand.
 
 This is a showcase (no check script).

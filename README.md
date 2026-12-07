@@ -61,12 +61,22 @@ The CFD side can be a Froude-scaled model while OpenFAST keeps the
 full-scale turbine: set `scale <ratio>;` in the OpenFAST restraint and
 the coupling converts motion and loads. Case
 [`07_wave_turbine_ms50`](cases/07_wave_turbine_ms50/README.md) is case 06
-at 1:50; pitch, heave, thrust and tower-base moment agree with the
-full-scale run within 2 % over 120 s. Details:
-[interface spec](docs/interface_spec.md).
+at 1:50. Details: [interface spec](docs/interface_spec.md).
+
+Status: a consistency check between the two scales, not a validation
+against measurements. Over 120 s the root-mean-square difference from
+the full-scale run, relative to the full-scale range, is 1.0 % (pitch),
+1.3 % (heave), 1.4 % (thrust), 1.6 % (tower-base pitch moment) and 4.0 %
+(surge); sway, roll and yaw differ more and this is not explained (see
+the case README).
+
+Limits: one operating point was run (regular wave, steady wind below
+rated, laminar CFD); the conversion assumes the same water density and
+gravity on both sides.
 
 The container image is still 0.1.2 and does not include `scale`; use the
-native build for it.
+native build for it. Case 07 refuses to run with a library that lacks
+`scale`.
 
 ## Validation
 

@@ -28,6 +28,10 @@ jobs:
           cmake --build build/coupling -j"$(nproc)"
       - name: Unit tests (9, against in-process fakes)
         run: cd build/coupling && ctest --output-on-failure
+      - name: Coupling-frame, Aitken and Froude-scaling tests (standalone g++)
+        # OpenFOAM is not sourced here, so the script runs its first tier
+        # only (frameAlgebra, aitken, froudeScaling) and skips the rest.
+        run: sh coupling/restraints/openfoam/of2/test/run_tests.sh
 
   script-sanity:
     runs-on: ubuntu-22.04
@@ -37,7 +41,8 @@ jobs:
         run: |
           set -e
           for f in bootstrap.sh env.sh scripts/*.sh cases/run_all.sh \
-                   cases/*/run.sh cases/*/slurm.example cases/*/mesh; do
+                   cases/*/run.sh cases/*/slurm.example cases/*/mesh \
+                   cases/*/collect; do
             [ -f "$f" ] && bash -n "$f" && echo "ok: $f"
           done
       - name: Truth-guard (QC-3; no build logic outside bootstrap.sh)

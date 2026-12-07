@@ -144,16 +144,27 @@ Rules for a scaled case:
   ElastoDyn moment `Mraw` (full scale).
 - `scale 1` (or omitted) is the identity and leaves full-scale cases
   unchanged bit for bit.
+- The force and moment factors assume the same water density and gravity
+  on both sides. A model in fresh water against a sea-water full-scale
+  turbine is not covered.
+- A library built before v0.2.0 ignores `scale` without any message. Check
+  for the line `[OF2] Froude scale = <ratio>` in the solver log.
 
 Status of the check: a 1:50
 model of case `06_wave_turbine` with the original full-scale OpenFAST decks
-and `scale 50` was compared with the full-scale run over 120 s (15 wave
+and `scale 50` was compared with the full-scale run over 120 s (12 wave
 periods). Root-mean-square difference relative to the full-scale range:
 pitch 1.0 %, heave 1.3 %, rotor thrust 1.4 %, tower-base pitch moment
 1.6 %, rotor speed 1.3 %, surge 4.0 %. The motion factors were checked in a
 coupled run: the time derivative of each platform displacement reported
 by OpenFAST matches the reported velocity (ratio 0.998-1.001 for surge,
-sway, heave, roll and pitch). Scaling the model does not reduce the run
+sway, heave, roll and pitch; 0.96 for yaw, whose rate is very small).
+Sway, roll and yaw differ more between the scales (first 60 s: roll 9 %,
+yaw 16 %, sway 106 % in the same measure) and this is not explained.
+This is a consistency check between two scales with the same code, mesh
+and wave setup at one operating point (regular wave H 6 m, T 10 s; steady
+8 m/s wind, below rated; laminar CFD). It is not a comparison with
+measurements. Scaling the model does not reduce the run
 time (same mesh and number of steps).
 
 ### `moorDynRestraint` (from foamMooring, used together) — selectable name `moorDynR2`

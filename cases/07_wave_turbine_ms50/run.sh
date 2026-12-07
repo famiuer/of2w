@@ -15,6 +15,18 @@ NWRITE=${NWRITE:-12}     # coupled leg length in write intervals (12 -> 60.00 s 
 END=$(awk -v r=$REL -v w=$WI -v n=$NWRITE 'BEGIN{printf "%.8g", r + n*w}')
 export FOAM_SIGFPE=false
 
+# Guard: the coupling library must know the `scale` key. An older libOF2.so
+# (e.g. the 0.1.2 container image) ignores the key without any message and
+# would exchange unconverted motion and loads. Checked before meshing.
+LIB=$(echo "$LD_LIBRARY_PATH" | tr ':' '\n' | while read -r d; do
+          if [ -f "$d/libOF2.so" ]; then echo "$d/libOF2.so"; break; fi; done)
+[ -n "$LIB" ] || { echo "ERROR: libOF2.so not found on LD_LIBRARY_PATH (build OF2W first)"; exit 1; }
+grep -aq "Froude scale" "$LIB" || {
+    echo "ERROR: $LIB has no \`scale\` support (built before v0.2.0)."
+    echo "       Rebuild OF2W from v0.2.0 or later; the 0.1.2 image cannot run this case."
+    exit 1; }
+echo "== coupling library: $LIB (scale support found)"
+
 if [ ! -d "$B/background/constant/polyMesh" ]; then
     echo "== mesh + wave deck (NP=$NP)"
     ( cd "$B" && NP=$NP ./mesh > log.mesh 2>&1 )
@@ -41,5 +53,10 @@ echo "== leg B: coupled release at t=$REL (-> $END s model time)"
 cp constant/dynamicMeshDict.coupled constant/dynamicMeshDict
 foamDictionary -entry endTime       -set $END system/controlDict > /dev/null
 foamDictionary -entry writeInterval -set $WI  system/controlDict > /dev/null
-mpirun -np $NP overWaveDyMFoam -parallel > log.solver 2>&1
+RC=0
+mpirun -np $NP overWaveDyMFoam -parallel > log.solver 2>&1 || RC=$?
+grep -q "\[OF2\] Froude scale = 50" log.solver || {
+    echo "FAIL: log.solver has no '[OF2] Froude scale = 50' line - the coupling ran WITHOUT the conversion; discard this leg"
+    exit 1; }
+[ $RC -eq 0 ] || { echo "FAIL: solver exit code $RC"; exit $RC; }
 echo "== done: $(grep -oE '^Time = [0-9.e+-]+' log.solver | tail -1)"
